@@ -4,6 +4,8 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
+from .readers import SUPPORTED_SUFFIXES, read_document
+
 TOKEN_RE = re.compile(r"[a-z0-9]+")
 STOP = {"a","an","the","is","are","what","how","why","when","where","which","who","do","does","can","to","of","in","on","for","and","or","with","by","from","it","this","that"}
 
@@ -35,11 +37,20 @@ class AskMyDocs:
             if piece: self.chunks.append(Chunk(source,piece,{}))
             if i+self.chunk_words>=len(words): break
 
-    def add_folder(self, folder: str|Path) -> int:
+    def add_path(self, path: str|Path) -> int:
+        """Add one document file, or every supported file in a folder."""
+        path=Path(path)
+        if path.is_file():
+            self.add_document(path.name, read_document(path))
+            return 1
         count=0
-        for path in sorted(Path(folder).glob('*.md')):
-            self.add_document(path.name,path.read_text(encoding='utf-8')); count+=1
+        for child in sorted(path.iterdir()):
+            if child.is_file() and child.suffix.lower() in SUPPORTED_SUFFIXES:
+                self.add_document(child.name, read_document(child)); count+=1
         return count
+
+    def add_folder(self, folder: str|Path) -> int:
+        return self.add_path(folder)
 
     def build_index(self) -> None:
         df=Counter()

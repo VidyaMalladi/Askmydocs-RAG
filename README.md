@@ -3,7 +3,7 @@
 A small, explainable Retrieval-Augmented Generation (RAG) project built to learn the fundamentals before adding production services.
 
 ## What it does
-1. Loads Markdown documents.
+1. Loads documents (`.md`, `.txt`, and `.docx` with no extra installs; `.pdf` after `pip install pypdf`). A reader extracts each file's text in the background — it does not open the Word or PDF app.
 2. Splits them into overlapping chunks.
 3. Builds a TF-IDF index (no API key required).
 4. Retrieves the most relevant chunks for a question.
@@ -15,6 +15,7 @@ This first version uses extractive answering. The next step is to send retrieved
 ```bash
 cd askmydocs-rag
 PYTHONPATH=src python3 -m askmydocs.cli "What does RAG retrieve before generation?"
+PYTHONPATH=src python3 -m askmydocs.cli "Your question" --docs path/to/your-file.docx
 PYTHONPATH=src python3 -m askmydocs.cli "Which tool provides governance and lineage?"
 PYTHONPATH=src python3 -m askmydocs.cli "What is the capital of Mars colony?"
 ```
